@@ -10,10 +10,11 @@ type NavItem = {
   href: string;
   label: string;
   icon?: IconName;
+  external?: boolean;
   match: (pathname: string) => boolean;
 };
 
-type IconName = "home" | "chart" | "users" | "mail" | "message" | "bot" | "book" | "profile" | "settings";
+type IconName = "home" | "chart" | "users" | "mail" | "message" | "bot" | "book" | "external" | "profile" | "settings";
 type BadgeKey = "requests" | "messages";
 
 const MAIN_NAV: NavItem[] = [
@@ -23,6 +24,7 @@ const MAIN_NAV: NavItem[] = [
   { href: "/requests", label: "Mes demandes", icon: "mail", match: (pathname) => pathname === "/requests" },
   { href: "/messages", label: "Messagerie", icon: "message", match: (pathname) => pathname === "/messages" || pathname.startsWith("/messages/") },
   { href: "/chatbot", label: "Chatbot", icon: "bot", match: (pathname) => pathname === "/chatbot" },
+  { href: "https://hermes.egawilldoit.online/", label: "Go to Hermes", icon: "external", external: true, match: () => false },
   { href: "/resources", label: "Ressources", icon: "book", match: (pathname) => pathname === "/resources" },
 ];
 
@@ -101,6 +103,13 @@ function SidebarIcon({ name }: { name: IconName }) {
         <path d="M10 8h5" />
       </>
     ),
+    external: (
+      <>
+        <path d="M7 7h-2v12h12v-2" />
+        <path d="M13 5h6v6" />
+        <path d="m10 14 9-9" />
+      </>
+    ),
     profile: (
       <>
         <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
@@ -140,6 +149,31 @@ export function AppLayout({
           {MAIN_NAV.map((item) => {
             const badge = navBadge(item.href, badges);
             const active = item.match(pathname);
+            const content = (
+              <>
+                <span className="sidebar-link-main">
+                  {item.icon ? <SidebarIcon name={item.icon} /> : null}
+                  <span>{item.label}</span>
+                </span>
+                {badge ? <span className="sidebar-badge">{badge}</span> : null}
+              </>
+            );
+
+            if (item.external) {
+              return (
+                <a
+                  key={item.href}
+                  className="sidebar-link"
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${item.label} (nouvel onglet)`}
+                >
+                  {content}
+                </a>
+              );
+            }
+
             return (
               <Link
                 key={item.href}
@@ -147,11 +181,7 @@ export function AppLayout({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
               >
-                <span className="sidebar-link-main">
-                  {item.icon ? <SidebarIcon name={item.icon} /> : null}
-                  <span>{item.label}</span>
-                </span>
-                {badge ? <span className="sidebar-badge">{badge}</span> : null}
+                {content}
               </Link>
             );
           })}
